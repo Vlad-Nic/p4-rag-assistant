@@ -1,10 +1,11 @@
-"""Internal question-to-draft pipeline. Not an API response or grounding verdict."""
+"""Internal question-to-draft and citation validation pipeline."""
 
 import logging
 from dataclasses import dataclass, field
 from typing import Protocol
 
 from app.core.config import DEFAULT_LLM_NUM_CTX, MIN_LLM_NUM_CTX
+from app.services.citations import CitationStatus, CitedDraft, validate_citations
 from app.services.rag_context import SYSTEM_PROMPT, build_context
 from app.services.rag_contracts import AuthorizedRetriever, RetrievedChunk
 
@@ -78,3 +79,18 @@ class RagService[PrincipalT]:
         if not text:
             raise ModelUnavailable("Model returned no answer")
         return RagDraft(text=text, evidence=context.evidence)
+
+
+    async def cited_draft(
+        self,
+        *,
+        question: str,
+        principal: PrincipalT,
+        course_id: str | None = None,
+    ) -> CitedDraft:
+        """Return only a citation-validated draft, without exposing rejected model text."""
+        draft = await self.draft(question=question, principal=principal, course_id=course_id)
+        result = validate_citations(draft.text, draft.evidence)
+        if result.status is not CitationStatus.VALID:
+            log.info("RAG citation check: status=%s", result.status.value)
+        return result
