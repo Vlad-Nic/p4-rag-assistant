@@ -8,7 +8,6 @@ from langchain_ollama import OllamaEmbeddings
 
 from app.core.config import Settings
 
-EMBEDDING_DIMENSIONS = 768
 DOCUMENT_PREFIX = "search_document: "
 QUERY_PREFIX = "search_query: "
 
@@ -20,6 +19,7 @@ class EmbeddingUnavailable(RuntimeError):
 class OllamaEmbeddingModel:
     def __init__(self, settings: Settings) -> None:
         self.model_name = settings.embedding_model
+        self.dimensions = settings.embedding_dimensions
 
         self._embeddings = OllamaEmbeddings(
             model=settings.embedding_model,
@@ -63,10 +63,9 @@ class OllamaEmbeddingModel:
 
         return vector
 
-    @staticmethod
-    def _validate_vector(vector: list[float]) -> None:
-        if len(vector) != EMBEDDING_DIMENSIONS:
-            raise EmbeddingUnavailable("Embedding must contain 768 dimensions")
+    def _validate_vector(self, vector: list[float]) -> None:
+        if len(vector) != self.dimensions:
+            raise EmbeddingUnavailable(f"Embedding must contain {self.dimensions} dimensions")
 
         if not all(isfinite(value) for value in vector):
             raise EmbeddingUnavailable("Embedding contains invalid numerical values")

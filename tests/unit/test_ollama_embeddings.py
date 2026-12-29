@@ -16,6 +16,7 @@ class OllamaEmbeddingTests(unittest.IsolatedAsyncioTestCase):
             _env_file=None,
             embedding_model="nomic-embed-text",
             ollama_base_url="http://localhost:11434",
+            embedding_dimensions=768,
         )
 
         patcher = patch("app.integrations.ollama_embeddings.OllamaEmbeddings")
@@ -34,6 +35,18 @@ class OllamaEmbeddingTests(unittest.IsolatedAsyncioTestCase):
             model="nomic-embed-text",
             base_url="http://localhost:11434",
         )
+
+    async def test_uses_configured_embedding_dimensions(self) -> None:
+        settings = self.settings.model_copy(update={"embedding_dimensions": 3})
+
+        model = OllamaEmbeddingModel(settings)
+
+        self.provider.aembed_query.return_value = [0.1, 0.2, 0.3]
+
+        result = await model.embed_query("Test question")
+
+        self.assertEqual(result, [0.1, 0.2, 0.3])
+        self.assertEqual(model.dimensions, 3)
 
     async def test_document_embeddings_use_prefix(self) -> None:
         first_vector = [0.1] * 768
