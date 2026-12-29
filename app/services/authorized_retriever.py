@@ -7,10 +7,10 @@ from app.schemas.retrieval import (
 )
 from app.services.retrieval_service import RetrievalService
 
-PrincipalT = TypeVar("PrincipalT")
+PrincipalT = TypeVar("PrincipalT", contravariant=True)
 
 
-class AuthorizedRetriever(Protocol[PrincipalT], contravariant=True):
+class AuthorizedRetriever(Protocol[PrincipalT]):
     async def retrieve(
         self,
         *,
@@ -29,7 +29,7 @@ class M3AuthorizedRetriever:
     M3 handles authorization filtering and vector retrieval.
     """
 
-    def __init__(self, retrieval_service: RetrievalService):
+    def __init__(self, retrieval_service: RetrievalService) -> None:
         self.retrieval_service = retrieval_service
 
     async def retrieve(
@@ -40,7 +40,6 @@ class M3AuthorizedRetriever:
         course_id: str | None,
         top_k: int,
     ) -> Sequence[RetrievedChunk]:
-
         result = await self.retrieval_service.retrieve(
             question=question,
             principal=principal,
