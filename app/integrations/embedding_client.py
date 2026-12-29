@@ -34,7 +34,7 @@ class EmbeddingClient:
         if not embeddings:
             raise RuntimeError("Embedding service returned no embeddings.")
 
-        vector = embeddings[0]
+        vector: list[float] = [float(value) for value in embeddings[0]]
 
         if len(vector) != self.dimensions:
             raise ValueError(f"Expected {self.dimensions} dimensions, received {len(vector)}.")
