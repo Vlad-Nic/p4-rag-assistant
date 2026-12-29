@@ -27,9 +27,7 @@ def build_access_filter(
         )
 
     # Include chunks whose course_id is null or empty.
-    course_conditions.append(
-        models.IsEmptyCondition(is_empty=models.PayloadField(key="course_id"))
-    )
+    course_conditions.append(models.IsEmptyCondition(is_empty=models.PayloadField(key="course_id")))
 
     return models.Filter(
         must=[
