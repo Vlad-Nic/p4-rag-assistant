@@ -1,6 +1,7 @@
 """All settings in one place. Values come from environment variables or a local .env file."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import SecretStr
@@ -16,6 +17,10 @@ class Settings(BaseSettings):
 
     # Holds a password, so it is a SecretStr: printing the settings never shows it.
     database_url: SecretStr | None = None
+
+    # Uploads. Files are kept in a private folder that no URL points to.
+    storage_dir: Path = Path("storage")
+    max_upload_mb: int = 20
 
     # P3 contract (p3-t2-lms, docs/adr/0002-identity-token-contract.md).
     p3_base_url: str = "http://localhost:8080"
