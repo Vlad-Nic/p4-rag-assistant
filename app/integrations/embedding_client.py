@@ -7,7 +7,7 @@ class EmbeddingClient:
     """Creates query embeddings using Ollama."""
 
     def __init__(self):
-        self.base_url = settings.ollama_url.rstrip("/")
+        self.base_url = settings.ollama_base_url.rstrip("/")
         self.model = settings.embedding_model
         self.dimensions = settings.embedding_dimensions
 
