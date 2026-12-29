@@ -28,6 +28,18 @@ class Settings(BaseSettings):
     llm_model: str = "llama3.2:3b"
     embedding_model: str = "nomic-embed-text"
 
+    # Vector database (Qdrant).
+    qdrant_url: str = "http://localhost:6333"
+    qdrant_api_key: SecretStr | None = None
+    qdrant_collection: str = "lms_chunks"
+
+    # Embedding configuration.
+    embedding_dimensions: int = 768
+
+    # Vector retrieval configuration.
+    max_top_k: int = 20
+    similarity_threshold: float | None = None
+
     # Starting points from the design doc. Tune them with the evaluation questions.
     chunk_size: int = 900
     chunk_overlap: int = 150
@@ -42,3 +54,5 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+settings = get_settings()
