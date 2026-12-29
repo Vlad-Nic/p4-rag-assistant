@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from app import __version__
-from app.api.v1 import documents, health
+from app.api.v1 import ask, documents, health
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import setup_logging
@@ -28,6 +28,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Add your router here.
     app.include_router(health.router)
     app.include_router(documents.router, prefix="/api/v1")
+    app.include_router(ask.router, prefix="/api/v1")
     return app
 
 

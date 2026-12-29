@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     p3_base_url: str = "http://localhost:8080"
     jwt_issuer: str = "lms-identity-service"
     jwt_audience: str = "lms-api"
-    jwks_url: str = "http://identity-service:8081/.well-known/jwks.json"
+    jwks_url: str = "http://localhost:8080/.well-known/jwks.json"
 
     # Local models (Ollama).
     ollama_base_url: str = "http://localhost:11434"
