@@ -6,7 +6,7 @@ from app.core.config import settings
 class VectorRepository:
     """Read-side repository for the LMS Qdrant collection."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         api_key = settings.qdrant_api_key.get_secret_value() if settings.qdrant_api_key else None
 
         self.client = AsyncQdrantClient(

@@ -16,7 +16,7 @@ def build_access_filter(
     if not principal.allowed_visibilities:
         raise PermissionError("User has no authorized document visibility.")
 
-    course_conditions = []
+    course_conditions: list[models.Condition] = []
 
     if principal.allowed_course_ids:
         course_conditions.append(
@@ -26,23 +26,13 @@ def build_access_filter(
             )
         )
 
-    # Documents available across all courses may have a missing,
-    # null, or empty course_id value.
-    course_conditions.append(models.IsEmptyCondition(is_empty=models.PayloadField(key="course_id")))
-
+    # Include chunks whose course_id is null or empty.
     course_conditions.append(
-        models.FieldCondition(
-            key="course_id",
-            match=models.MatchValue(value=""),
-        )
+        models.IsEmptyCondition(is_empty=models.PayloadField(key="course_id"))
     )
 
     return models.Filter(
         must=[
-            models.FieldCondition(
-                key="is_active",
-                match=models.MatchValue(value=True),
-            ),
             models.FieldCondition(
                 key="visibility",
                 match=models.MatchAny(any=principal.allowed_visibilities),

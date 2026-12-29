@@ -6,7 +6,7 @@ from app.core.config import settings
 class EmbeddingClient:
     """Creates query embeddings using Ollama."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.base_url = settings.ollama_base_url.rstrip("/")
         self.model = settings.embedding_model
         self.dimensions = settings.embedding_dimensions
