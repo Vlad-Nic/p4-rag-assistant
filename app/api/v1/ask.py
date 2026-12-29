@@ -6,7 +6,7 @@ from app.core.logging import request_id_var
 from app.core.security import CurrentPrincipal
 from app.schemas.ask import AskRequest, AskResponse
 from app.schemas.errors import ApiErrorBody
-from app.services.rag import RagService, get_rag_service
+from app.services.ask_service import AskService, get_ask_service
 
 router = APIRouter(
     prefix="/ask",
@@ -16,13 +16,13 @@ router = APIRouter(
 
 
 @router.post("")
-def ask(
+async def ask(
     body: AskRequest,
     principal: CurrentPrincipal,
-    service: Annotated[RagService, Depends(get_rag_service)],
+    service: Annotated[AskService, Depends(get_ask_service)],
 ) -> AskResponse:
     """Any logged-in user. Answers from approved documents and lists the sources."""
-    result = service.answer(
+    result = await service.answer(
         question=body.question,
         principal=principal,
         course_id=body.course_id,
