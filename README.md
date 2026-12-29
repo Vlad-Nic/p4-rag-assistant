@@ -49,6 +49,8 @@ docker compose up -d --wait
 | `GET /api/v1/documents/{id}` | ADMIN | Processing status |
 
 - A changed file gets a new row (its own `document_id`) with `version` + 1.
+- `app/services/extraction.py` turns a file into `{page, section, text}` parts for M2. See the result
+  for any file: `.\.venv\Scripts\python.exe -m scripts.show_extraction <file>`
 - Files are stored in `storage/` (not committed, not reachable by URL).
 
 ## Shared rules
