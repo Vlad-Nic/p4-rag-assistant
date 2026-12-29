@@ -26,12 +26,24 @@ class Settings(BaseSettings):
     p3_base_url: str = "http://localhost:8080"
     jwt_issuer: str = "lms-identity-service"
     jwt_audience: str = "lms-api"
-    jwks_url: str = "http://identity-service:8081/.well-known/jwks.json"
+    jwks_url: str = "http://localhost:8080/.well-known/jwks.json"
 
     # Local models (Ollama).
     ollama_base_url: str = "http://localhost:11434"
     llm_model: str = "llama3.2:3b"
     embedding_model: str = "nomic-embed-text"
+
+    # Vector database (Qdrant).
+    qdrant_url: str = "http://localhost:6333"
+    qdrant_api_key: SecretStr | None = None
+    qdrant_collection: str = "lms_chunks"
+
+    # Embedding configuration.
+    embedding_dimensions: int = 768
+
+    # Vector retrieval configuration.
+    max_top_k: int = 20
+    similarity_threshold: float | None = None
 
     # Starting points from the design doc. Tune them with the evaluation questions.
     chunk_size: int = 900
@@ -47,3 +59,6 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+settings = get_settings()
