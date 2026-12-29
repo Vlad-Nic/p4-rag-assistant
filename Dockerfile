@@ -1,9 +1,11 @@
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
-RUN useradd --create-home appuser
+RUN useradd --create-home appuser && mkdir storage && chown appuser storage
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+COPY alembic.ini .
+COPY migrations ./migrations
 COPY app ./app
 USER appuser
 EXPOSE 8000
