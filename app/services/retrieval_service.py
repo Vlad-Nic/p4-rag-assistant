@@ -3,8 +3,8 @@ from app.integrations.embedding_client import EmbeddingClient
 from app.repositories.vector_repository import VectorRepository
 from app.schemas.retrieval import (
     AuthenticatedPrincipal,
-    RetrievedChunk,
     RetrievalResponse,
+    RetrievedChunk,
 )
 from app.services.access_policy import build_access_filter
 

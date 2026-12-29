@@ -1,4 +1,3 @@
-from qdrant_client import models
 import pytest
 
 from app.schemas.retrieval import AuthenticatedPrincipal
