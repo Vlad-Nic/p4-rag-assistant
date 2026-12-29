@@ -22,6 +22,9 @@ def build_access_filter(
 ) -> models.Filter:
     validate_course_scope(principal, course_id)
 
+    if not principal.allowed_visibilities:
+        raise PermissionError("User has no authorized document visibility.")
+
     # When course_id is specified, use only that course
     # plus globally available documents.
     course_ids = [course_id] if course_id is not None else principal.allowed_course_ids
