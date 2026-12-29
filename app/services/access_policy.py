@@ -1,7 +1,5 @@
 from qdrant_client import models
 
-from app.schemas.retrieval import AuthenticatedPrincipal
-
 from app.core.errors import ApiError
 from app.schemas.retrieval import AuthenticatedPrincipal
 

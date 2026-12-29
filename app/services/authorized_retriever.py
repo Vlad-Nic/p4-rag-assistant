@@ -7,7 +7,6 @@ from app.schemas.retrieval import (
 )
 from app.services.retrieval_service import RetrievalService
 
-
 PrincipalT = TypeVar("PrincipalT")
 
 
