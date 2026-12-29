@@ -8,6 +8,7 @@ class AuthenticatedPrincipal(BaseModel):
     These values must come from the validated JWT and P3 authorization
     lookup, not from the user's search request.
     """
+
     subject: str
     role: str
     allowed_course_ids: list[str] = Field(default_factory=list)

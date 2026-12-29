@@ -9,9 +9,7 @@ from app.services.retrieval_service import RetrievalService
 
 @pytest.mark.asyncio
 async def test_retrieve_returns_ranked_chunks():
-    embedding_client = SimpleNamespace(
-        embed_query=AsyncMock(return_value=[0.1] * 768)
-    )
+    embedding_client = SimpleNamespace(embed_query=AsyncMock(return_value=[0.1] * 768))
 
     point = SimpleNamespace(
         id="point-1",
@@ -30,9 +28,7 @@ async def test_retrieve_returns_ranked_chunks():
         },
     )
 
-    vector_repository = SimpleNamespace(
-        search=AsyncMock(return_value=[point])
-    )
+    vector_repository = SimpleNamespace(search=AsyncMock(return_value=[point]))
 
     service = RetrievalService(
         embedding_client=embedding_client,
@@ -56,9 +52,7 @@ async def test_retrieve_returns_ranked_chunks():
     assert result.results[0].chunk_id == "chunk-1"
     assert result.results[0].score == 0.92
 
-    embedding_client.embed_query.assert_awaited_once_with(
-        "What is Java?"
-    )
+    embedding_client.embed_query.assert_awaited_once_with("What is Java?")
 
     vector_repository.search.assert_awaited_once()
 
@@ -66,12 +60,8 @@ async def test_retrieve_returns_ranked_chunks():
 @pytest.mark.asyncio
 async def test_retrieve_rejects_empty_question():
     service = RetrievalService(
-        embedding_client=SimpleNamespace(
-            embed_query=AsyncMock()
-        ),
-        vector_repository=SimpleNamespace(
-            search=AsyncMock()
-        ),
+        embedding_client=SimpleNamespace(embed_query=AsyncMock()),
+        vector_repository=SimpleNamespace(search=AsyncMock()),
     )
 
     principal = AuthenticatedPrincipal(

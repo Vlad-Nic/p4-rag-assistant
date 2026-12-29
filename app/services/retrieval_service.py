@@ -30,14 +30,10 @@ class RetrievalService:
         if not question.strip():
             raise ValueError("Question cannot be empty.")
 
-        result_limit = (
-            top_k if top_k is not None else settings.top_k
-        )
+        result_limit = top_k if top_k is not None else settings.top_k
 
         if result_limit < 1 or result_limit > settings.max_top_k:
-            raise ValueError(
-                f"top_k must be between 1 and {settings.max_top_k}."
-            )
+            raise ValueError(f"top_k must be between 1 and {settings.max_top_k}.")
 
         # 1. Build the mandatory authorization filter.
         access_filter = build_access_filter(principal)

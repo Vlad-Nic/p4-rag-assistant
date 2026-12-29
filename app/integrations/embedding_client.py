@@ -37,9 +37,6 @@ class EmbeddingClient:
         vector = embeddings[0]
 
         if len(vector) != self.dimensions:
-            raise ValueError(
-                f"Expected {self.dimensions} dimensions, "
-                f"received {len(vector)}."
-            )
+            raise ValueError(f"Expected {self.dimensions} dimensions, received {len(vector)}.")
 
         return vector
