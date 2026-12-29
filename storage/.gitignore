@@ -1,0 +1,3 @@
+# Uploaded files stay on this PC. Never commit them.
+*
+!.gitignore

@@ -4,6 +4,7 @@ import re
 import uuid
 
 from starlette.datastructures import Headers, MutableHeaders
+from starlette.requests import Request
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.logging import request_id_var
@@ -32,3 +33,31 @@ class RequestIdMiddleware:
             await send(message)
 
         await self.app(scope, receive, send_with_id)
+
+
+class UploadLimitMiddleware:
+    """Refuses a too-large request from its Content-Length, before the body is read.
+
+    The upload route checks the real file size again, because this header can be missing.
+    """
+
+    # Room for the form fields that are sent around the file.
+    OVERHEAD = 64 * 1024
+
+    def __init__(self, app: ASGIApp, max_bytes: int) -> None:
+        self.app = app
+        self.limit = max_bytes + self.OVERHEAD
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http":
+            length = Headers(scope=scope).get("content-length", "")
+            if length.isdigit() and int(length) > self.limit:
+                # Imported here because errors.py imports this file.
+                from app.core.errors import error_response
+
+                response = error_response(
+                    Request(scope), 413, "FILE_TOO_LARGE", "The upload is too large"
+                )
+                await response(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
