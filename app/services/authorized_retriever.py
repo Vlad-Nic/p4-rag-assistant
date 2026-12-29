@@ -10,7 +10,7 @@ from app.services.retrieval_service import RetrievalService
 PrincipalT = TypeVar("PrincipalT")
 
 
-class AuthorizedRetriever(Protocol[PrincipalT]):
+class AuthorizedRetriever(Protocol[PrincipalT], contravariant=True):
     async def retrieve(
         self,
         *,
