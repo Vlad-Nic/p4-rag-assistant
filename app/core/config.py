@@ -4,8 +4,12 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_LLM_NUM_CTX = 8192
+MIN_LLM_NUM_CTX = 2048
+LLM_OUTPUT_TOKENS = 512
 
 
 class Settings(BaseSettings):
@@ -31,6 +35,7 @@ class Settings(BaseSettings):
     # Local models (Ollama).
     ollama_base_url: str = "http://localhost:11434"
     llm_model: str = "llama3.2:3b"
+    llm_num_ctx: int = Field(default=DEFAULT_LLM_NUM_CTX, ge=MIN_LLM_NUM_CTX)
     embedding_model: str = "nomic-embed-text"
 
     # Starting points from the design doc. Tune them with the evaluation questions.

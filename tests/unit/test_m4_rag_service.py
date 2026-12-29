@@ -88,3 +88,27 @@ class RagServiceTests(unittest.IsolatedAsyncioTestCase):
     def test_invalid_top_k(self):
         with self.assertRaises(ValueError):
             RagService(self.retriever, self.model, top_k=0)
+
+    async def test_oversized_chunks_excluded_from_draft_evidence(self):
+        too_large = RetrievedChunk("large", "guide.pdf", "x" * 4096)
+        self.retriever.retrieve.return_value = [too_large, self.chunk]
+        service = RagService(self.retriever, self.model, top_k=5, num_ctx=2048)
+        with self.assertLogs("app.services.rag", level="INFO") as logs:
+            result = await service.draft(question="What is required?", principal=self.principal)
+        self.assertEqual(result.evidence, (self.chunk,))
+        data = json.loads(self.model.generate.await_args.kwargs["user"])
+        self.assertEqual([chunk["chunk_id"] for chunk in data["evidence"]], ["chunk-1"])
+        self.assertIn("omitted 1 retrieved chunks", logs.output[0])
+        self.assertNotIn(self.chunk.text, logs.output[0])
+
+    async def test_no_fitting_evidence_skips_model(self):
+        self.retriever.retrieve.return_value = [RetrievedChunk("large", "guide.pdf", "x" * 4096)]
+        service = RagService(self.retriever, self.model, top_k=5, num_ctx=2048)
+        result = await service.draft(question="What is required?", principal=self.principal)
+        self.assertIsNone(result.text)
+        self.assertEqual(result.evidence, ())
+        self.model.generate.assert_not_awaited()
+
+    def test_invalid_context_window(self):
+        with self.assertRaisesRegex(ValueError, "context window"):
+            RagService(self.retriever, self.model, top_k=5, num_ctx=1024)
