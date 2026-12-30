@@ -16,7 +16,7 @@ class RetrievalService:
         self,
         embedding_client: EmbeddingClient | None = None,
         vector_repository: VectorRepository | None = None,
-    ):
+    ) -> None:
         self.embedding_client = embedding_client or EmbeddingClient()
         self.vector_repository = vector_repository or VectorRepository()
 
@@ -25,8 +25,8 @@ class RetrievalService:
         question: str,
         principal: AuthenticatedPrincipal,
         top_k: int | None = None,
+        course_id: str | None = None,
     ) -> RetrievalResponse:
-
         if not question.strip():
             raise ValueError("Question cannot be empty.")
 
@@ -36,7 +36,10 @@ class RetrievalService:
             raise ValueError(f"top_k must be between 1 and {settings.max_top_k}.")
 
         # 1. Build the mandatory authorization filter.
-        access_filter = build_access_filter(principal)
+        access_filter = build_access_filter(
+            principal,
+            course_id=course_id,
+        )
 
         # 2. Convert the question into a vector.
         query_vector = await self.embedding_client.embed_query(question)
